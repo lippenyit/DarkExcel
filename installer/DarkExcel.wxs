@@ -1,0 +1,62 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="DarkExcel" Manufacturer="lippenyit" Version="0.1.0" Language="1033"
+           UpgradeCode="8B33024C-3026-4378-B02C-E384E87B36D7" Scope="perUser" InstallerVersion="500">
+    <SummaryInformation Description="DarkExcel for Windows x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of DarkExcel is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="DarkExcel.ico" SourceFile="src\DarkExcel.ico" />
+    <Property Id="ARPPRODUCTICON" Value="DarkExcel.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/lippenyit/DarkExcel" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="DarkExcel">
+          <Component Id="DarkExcelApp" Guid="F68EF1E8-8E15-47AF-91EC-696618D333EA">
+            <File Id="DarkExcelExe" Source="dist\DarkExcel.exe" />
+            <RegistryValue Root="HKCU" Key="Software\DarkExcel" Name="InstallPath" Type="string"
+                           Value="[INSTALLFOLDER]" KeyPath="yes" />
+            <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="DarkExcel"
+                      Description="Adjust Excel worksheet colors" Target="[#DarkExcelExe]"
+                      WorkingDirectory="INSTALLFOLDER" Icon="DarkExcel.ico" />
+            <RemoveFile Id="RemoveStartup" Name="DarkExcel.lnk" Directory="StartupFolder" On="uninstall" />
+            <RemoveFolder Id="RemoveAppDir" Directory="INSTALLFOLDER" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="StartupFolder" />
+    <Feature Id="Main" Title="DarkExcel" Level="1">
+      <ComponentRef Id="DarkExcelApp" />
+    </Feature>
+    <UI>
+      <TextStyle Id="Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="Heading" FaceName="Segoe UI" Size="14" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="Normal" />
+      <Dialog Id="InstallDlg" Width="305" Height="155" Title="DarkExcel Setup">
+        <Control Id="Heading" Type="Text" X="16" Y="12" Width="270" Height="24" Text="{\Heading}Install DarkExcel" />
+        <Control Id="Info" Type="Text" X="16" Y="46" Width="274" Height="52"
+                 Text="Install DarkExcel for your Windows account and add a shortcut to the Start menu. Close any running copy of DarkExcel first. You can leave Excel open." />
+        <Control Id="Line" Type="Line" X="0" Y="111" Width="305" Height="1" />
+        <Control Id="Install" Type="PushButton" X="139" Y="122" Width="70" Height="21" Default="yes" Text="&amp;Install">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="217" Y="122" Width="70" Height="21" Cancel="yes" Text="Cancel">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Dialog Id="DoneDlg" Width="305" Height="134" Title="DarkExcel Setup">
+        <Control Id="Heading" Type="Text" X="16" Y="12" Width="270" Height="24" Text="{\Heading}DarkExcel is installed" />
+        <Control Id="Info" Type="Text" X="16" Y="46" Width="274" Height="40"
+                 Text="Open DarkExcel from the Start menu. Press Ctrl + Alt + D to switch between dark and original worksheet colors." />
+        <Control Id="Finish" Type="PushButton" X="217" Y="101" Width="70" Height="21" Default="yes" Cancel="yes" Text="&amp;Finish">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="InstallDlg" Before="ExecuteAction" Condition="NOT Installed AND NOT REMOVE" />
+        <Show Dialog="DoneDlg" OnExit="success" Condition="NOT Installed AND NOT REMOVE" />
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>

@@ -1,0 +1,10 @@
+/build/
+/dist/
+/release/
+/DarkExcel*.zip
+*.wixpdb
+*.pdb
+*.ilk
+.vs/
+*.user
+*.log
