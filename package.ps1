@@ -18,7 +18,7 @@ try {
     & $wix build installer\DarkExcel.wxs -arch x64 -intermediateFolder build\wix -pdbtype none -o $msi
     if($LASTEXITCODE){throw 'MSI build failed'}
     $zip='release\DarkExcel-win-x64.zip'
-    Compress-Archive -LiteralPath $exe,README.md,docs -DestinationPath $zip -Force
+    Compress-Archive -LiteralPath $exe,LICENSE,README.md,docs -DestinationPath $zip -Force
     Get-FileHash -Algorithm SHA256 $msi,$zip | ForEach-Object {
         '{0}  {1}' -f $_.Hash.ToLowerInvariant(),(Split-Path $_.Path -Leaf)
     } | Set-Content -Encoding ascii release\SHA256SUMS.txt

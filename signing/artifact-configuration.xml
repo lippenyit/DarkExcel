@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <zip-file path="DarkExcel-win-x64.zip">
+      <pe-file path="DarkExcel.exe" product-name="DarkExcel" product-version="${version}"
+               file-version="${version}" company-name="lippenyit" original-filename="DarkExcel.exe">
+        <authenticode-sign />
+      </pe-file>
+    </zip-file>
+    <msi-file path="DarkExcel-Setup-x64.msi" subject="DarkExcel" author="lippenyit">
+      <pe-file path="**/DarkExcel.exe" product-name="DarkExcel" product-version="${version}"
+               file-version="${version}" company-name="lippenyit" original-filename="DarkExcel.exe">
+        <authenticode-sign />
+      </pe-file>
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>

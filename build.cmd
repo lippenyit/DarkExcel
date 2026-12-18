@@ -2,7 +2,8 @@
 setlocal
 cd /d "%~dp0"
 if not defined VSCMD_VER (
-  call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+  for /f "usebackq tokens=*" %%I in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do call "%%I\VC\Auxiliary\Build\vcvars64.bat"
+  if not defined VSCMD_VER exit /b 1
 )
 if not exist build mkdir build
 if not exist dist mkdir dist

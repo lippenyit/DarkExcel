@@ -1,0 +1,95 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Submit the selected release tag for manual SignPath approval
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compile shaders, resources and executable
+        shell: cmd
+        run: build.cmd
+
+      - name: Package and verify both distributions
+        id: verify
+        shell: pwsh
+        run: |
+          ./package.ps1
+          ./signing/verify.ps1 -Folder release
+
+      - name: Upload unsigned inputs
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DarkExcel-unsigned
+          path: |
+            release/DarkExcel-Setup-x64.msi
+            release/DarkExcel-win-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check signing prerequisites
+        if: inputs.sign
+        shell: pwsh
+        env:
+          ORG_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          CONFIG: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -ne 'tag' -or $env:GITHUB_REPOSITORY -cne 'lippenyit/DarkExcel') {
+            throw 'Select a release tag in the official repository.'
+          }
+          if (!$env:ORG_ID -or !$env:PROJECT -or !$env:POLICY -or !$env:CONFIG) {
+            throw 'SignPath setup is incomplete.'
+          }
+
+      - name: Request signing and wait for maintainer approval
+        if: inputs.sign
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.verify.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 2400
+          output-artifact-directory: signed
+
+      - name: Verify the MSI and both executable signatures
+        if: inputs.sign
+        shell: pwsh
+        run: ./signing/verify.ps1 -Folder signed -Signed
+
+      - name: Upload verified release files
+        if: inputs.sign
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DarkExcel-signed
+          path: |
+            signed/DarkExcel-Setup-x64.msi
+            signed/DarkExcel-win-x64.zip
+            signed/SHA256SUMS.txt
+          if-no-files-found: error

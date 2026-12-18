@@ -15,6 +15,14 @@ DarkExcel gives Microsoft Excel worksheets a dark background on Windows 11. It a
 
 This is an unsigned preview for Windows 11 x64. Windows may show an unknown publisher warning. The release includes SHA-256 checksums for both downloads.
 
+## Code signing policy
+
+The [code signing policy](docs/code-signing.md) identifies the maintainer, reviewer and signing approver. DarkExcel is seeking SignPath Foundation approval. The existing v0.1.0 downloads are unsigned. The following credit applies only to future releases signed through the program.
+
+> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+[Privacy policy](docs/privacy.md) · [MIT license](LICENSE) · [Windows build history](https://github.com/lippenyit/DarkExcel/actions/workflows/windows.yml)
+
 ## Controls
 
 | Action | Shortcut or setting |
@@ -54,6 +62,8 @@ Use Visual Studio 2022 Build Tools with x64 C++ support and Windows SDK 10.0.261
 .\build.cmd
 .\package.ps1
 ```
+
+Run `.\signing\verify.ps1 -Folder release` after packaging to check the unsigned files. See the [release signing instructions](signing/README.md) for the separate approval process.
 
 The first command builds `dist\DarkExcel.exe` with embedded shaders and a static C++ runtime. The packaging script uses the .NET SDK to install WiX 5.0.2 into the local build folder when needed. It writes the MSI, portable ZIP and checksums to `release\`.
 
